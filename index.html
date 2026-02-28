@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Off Line Dice | Nicholas Cain</title>
+    <link rel="icon" href="/assets/logo.jpeg">
+    <style>
+        *{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body{
+            background-color: #1d1d1d;
+            color: #b69d75;
+            font-family: Arial, sans-serif;
+            overflow-y: hidden;
+            filter: brightness(130%);
+        }
+        nav{
+            width: 100%;
+            display: flex;
+            background-color: #060606;
+            align-items: center;
+            padding: 10px;
+            position: relative;
+        }
+        nav img{
+            width: 60px;
+            height: 60px;
+
+        }
+        nav h2{
+            color: #b69d75;
+            flex-grow: 1;
+        }
+        nav h2 sub{
+            font-size: xx-small;
+            display: block;
+            color: #8a7455;
+        }
+        nav button{
+            border-radius: 5px;
+            height: 50px;
+            width: 50px;
+            background-color: transparent;
+            border: 1px solid transparent;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        button:hover{
+            transition: 0.3s;
+            border-color: #b69d75;
+            transition: 0.5s;
+            filter: brightness(130%);
+        }
+        nav button img{
+            width: 30px;
+            height: 30px;
+            /* filter: invert(70%) sepia(20%) saturate(400%) hue-rotate(360deg); */
+        }
+        #menu{
+            position: absolute;
+            right: 10px;
+            top: 70px;
+            background-color: #060606;
+            border-radius: 5px;
+            border: 1px solid #b69d75;
+            min-width: 120px;
+            z-index: 100;
+            display: none;
+        }
+        #menu.show {
+            display: block;
+        }
+        .menu-item{
+            padding: 12px 20px;
+            cursor: pointer;
+            border-bottom: 1px solid #333;
+            transition: background-color 0.3s;
+        }
+        .menu-item:hover{
+            background-color: #b69d75;
+            color: #060606;
+        }
+        .menu-item:last-child{
+            border-bottom: none;
+        }
+        .menu-item.active{
+            background-color: #b69d75;
+            color: #060606;
+            font-weight: bold;
+        }
+        .about {
+            color: #ffffff;
+            text-decoration: none;
+        }
+        .about:hover{
+            color: #060606;
+        }
+        .acontainer:hover ~ .about{
+            color: #060606;
+
+        }
+        .display{
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            min-height: 400px;
+        }
+        .dice-container{
+            background-color: #b69d75;
+            border-radius: 15px;
+            width: 350px;
+            height: 350px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .dice-container img{
+            width: 300px;
+            height: 300px;
+            object-fit: contain;
+        }
+        .number-container{
+            background-color: #060606;
+            border: 3px solid #b69d75;
+            border-radius: 15px;
+            width: 350px;
+            height: 350px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            margin: 20px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .number-container.show {
+            display: flex;
+        }
+        .dice-number{
+            font-size: 180px;
+            font-weight: bold;
+            color: #b69d75;
+        }
+        button#roll{
+            background-color: #b69d75;
+            border: none;
+            border-radius: 10px;
+            width: 200px;
+            height: 60px;
+            margin: 20px auto;
+            display: block;
+            font-size: 20px;
+            font-weight: bold;
+            color: #060606;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        button#roll:hover{
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(182, 157, 117, 0.4);
+        }
+        footer{
+            font-family: 'Courier New', Courier, monospace;
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+            border-top: 1px solid #333;
+            font-size: 14px;
+            color: #8a7455;
+        }
+        @media only screen and (max-width: 430px) {
+            .dice-container, .number-container{
+                width: 300px;
+                height: 300px;
+            }
+            .dice-container img{
+                width: 250px;
+                height: 250px;
+            }
+            .dice-number{
+                font-size: 150px;
+            }
+            button#roll{
+                width: 180px;
+                height: 50px;
+                font-size: 18px;
+            }
+            nav h2{
+                font-size: 18px;
+            }
+        }
+        .mode-indicator{
+            margin-top: 10px;
+            text-align: center;
+            font-size: 14px;
+            color: #8a7455;
+        }
+    </style>
+</head>
+<body>
+    <!-- HTML -->
+    <nav>
+        <img src="/assets/logo.jpeg" alt="logo">
+        <h2 class="title">Offline Diceroller<br><sub>POWERED BY Nicholas Cain</sub></h2>
+        <button id="mb">
+            <img src="/assets/menu.svg" alt="menu">
+        </button>
+        <div id="menu">
+            <div class="menu-item active" data-mode="dice">🎲 Dice Display</div>
+            <div class="menu-item" data-mode="number">🔢 Number Display</div>
+            <div class="menu-item" class="acontainer"><a href="/about.html" class="about">About Creator</a></div>
+        </div>
+    </nav>
+    
+    <div class="display">
+        <div class="mode-indicator">Current Mode: <span id="modeText">Dice Display</span></div>
+        
+        <div class="dice-container">
+            <img id="dice" src="/assets/dice svg/1.svg" alt="Dice">
+        </div>
+        
+        <div class="number-container">
+            <div class="dice-number" id="numberDisplay">1</div>
+        </div>
+    </div>
+    
+    <button id="roll">Roll The Dice!</button>
+    
+    <footer>
+        <div>Copyright ©2026 / Developed By Nicholas Cain | All rights reserved.</div>
+    </footer>
+
+    <!-- Javascript -->
+    <script>
+        // Elements
+        const rollBtn = document.getElementById("roll");
+        const diceImg = document.getElementById("dice");
+        const numberDisplay = document.getElementById("numberDisplay");
+        const menu = document.getElementById("menu");
+        const menuBtn = document.getElementById("mb");
+        const modeText = document.getElementById("modeText");
+        const diceContainer = document.querySelector('.dice-container');
+        const numberContainer = document.querySelector('.number-container');
+        const menuItems = document.querySelectorAll('.menu-item');
+        
+        // Variables
+        let currentMode = 'dice'; // 'dice' or 'number'
+        let currentNumber = 1;
+        let isMenuOpen = false;
+        
+        // Menu toggle function
+        menuBtn.addEventListener("click", function(e) {
+            e.stopPropagation(); // Prevent immediate closing
+            isMenuOpen = !isMenuOpen;
+            if (isMenuOpen) {
+                menu.classList.add('show');
+            } else {
+                menu.classList.remove('show');
+            }
+        });
+        
+        // Close menu when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!menu.contains(e.target) && !menuBtn.contains(e.target)) {
+                menu.classList.remove('show');
+                isMenuOpen = false;
+            }
+        });
+        
+        // Menu item selection
+        menuItems.forEach(item => {
+            item.addEventListener('click', function() {
+                const mode = this.dataset.mode;
+                
+                // Update active state
+                menuItems.forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Switch mode
+                currentMode = mode;
+                modeText.textContent = mode === 'dice' ? 'Dice Display' : 'Number Display';
+                
+                // Show/hide containers
+                if (mode === 'dice') {
+                    diceContainer.style.display = 'flex';
+                    numberContainer.classList.remove('show');
+                } else {
+                    diceContainer.style.display = 'none';
+                    numberContainer.classList.add('show');
+                    // Update number display with current number
+                    numberDisplay.textContent = currentNumber;
+                }
+                
+                // Close menu
+                menu.classList.remove('show');
+                isMenuOpen = false;
+            });
+        });
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes roll {
+                0% { transform: rotate(0deg) scale(0.8); }
+                25% { transform: rotate(90deg) scale(1.1); }
+                50% { transform: rotate(180deg) scale(0.9); }
+                75% { transform: rotate(270deg) scale(1.05); }
+                100% { transform: rotate(360deg) scale(1); }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // Roll dice function
+        rollBtn.addEventListener("click", function() {
+            // Generate random number 1-6
+            const randomNum = Math.floor(Math.random() * 6) + 1;
+            currentNumber = randomNum;
+            
+            console.log("Rolled:", randomNum);
+            
+            // Update based on current mode
+            if (currentMode === 'dice') {
+                // Update dice image
+                diceImg.src = '/assets/dice svg/' + randomNum + '.svg';
+                
+                // Add rolling animation
+                diceContainer.style.animation = 'none';
+                setTimeout(() => {
+                    diceContainer.style.animation = 'roll 0.5s';
+                }, 10);
+            } else {
+                // Update number display with animation
+                numberDisplay.style.transform = 'scale(0.5)';
+                numberDisplay.style.opacity = '0.5';
+                
+                setTimeout(() => {
+                    numberDisplay.textContent = randomNum;
+                    numberDisplay.style.transform = 'scale(1)';
+                    numberDisplay.style.opacity = '1';
+                }, 200);
+            }
+            
+            // Play sound (optional - add later)
+            // playRollSound();
+        });
+        
+        // Add rolling animation CSS
+
+        // Initialize
+        console.log("Dice Roller initialized. Current mode:", currentMode);
+        
+    </script>
+</body>
+</html>
